@@ -157,27 +157,27 @@ export function ForumThreadsTab() {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="w-full max-w-full min-w-0 space-y-4">
       {/* Toolbar & Filters */}
-      <section className="space-y-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div className="relative flex-1">
+      <section className="box-border w-full max-w-full min-w-0 space-y-3 overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs">
+        <div className="flex min-w-0 flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="relative min-w-0 flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari kendala SPBE, jaringan, keamanan siber, CMS, atau statistik..."
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-xs text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none"
+              className="min-h-[44px] w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-xs text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none sm:min-h-0"
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
             <select
               aria-label="Filter kelompok Kombel"
               value={kombelFilter}
               onChange={(e) => setKombelFilter(e.target.value)}
-              className="cursor-pointer rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 focus:border-blue-600 focus:outline-none"
+              className="min-h-[44px] w-full max-w-full min-w-0 cursor-pointer rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 focus:border-blue-600 focus:outline-none sm:min-h-0 sm:w-auto"
             >
               <option value="SEMUA">Semua Kelompok</option>
               <option value="UMUM">Umum Lintas Bidang</option>
@@ -260,9 +260,9 @@ export function ForumThreadsTab() {
       </section>
 
       {/* Master-Detail Forum Grid */}
-      <div className="grid gap-5 lg:grid-cols-12">
+      <div className="grid w-full max-w-full grid-cols-1 gap-5 lg:grid-cols-12">
         {/* Left Thread List */}
-        <div className="space-y-2.5 lg:col-span-5">
+        <div className="w-full max-w-full min-w-0 space-y-2.5 lg:col-span-5">
           {filteredThreads.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-xs text-slate-500">
               Belum ada topik diskusi pada filter ini.
@@ -340,7 +340,7 @@ export function ForumThreadsTab() {
         </div>
 
         {/* Right Thread Detail */}
-        <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs lg:col-span-7">
+        <section className="box-border w-full max-w-full min-w-0 overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs sm:p-5 lg:col-span-7">
           {activeThread ? (
             (() => {
               const author = data.users.find(

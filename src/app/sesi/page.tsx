@@ -231,7 +231,7 @@ export default function SesiPage() {
   }, [data.kombel_presensi, manageSession]);
 
   return (
-    <div className="space-y-5">
+    <div className="w-full max-w-full min-w-0 space-y-5 overflow-x-hidden">
       {/* Header */}
       <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -336,7 +336,7 @@ export default function SesiPage() {
           aria-label="Filter kelompok Kombel"
           value={kombelFilter}
           onChange={(e) => setKombelFilter(e.target.value)}
-          className="cursor-pointer rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 focus:border-blue-600 focus:outline-none"
+          className="min-h-[44px] w-full max-w-full min-w-0 cursor-pointer rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 focus:border-blue-600 focus:outline-none sm:min-h-0 sm:w-auto"
         >
           <option value="SEMUA">Semua Kelompok Kombel</option>
           {approvedGroups.map((g) => (
@@ -460,13 +460,13 @@ export default function SesiPage() {
             return (
               <article
                 key={sesi.id}
-                className={`rounded-2xl border bg-white p-5 shadow-xs transition ${
+                className={`box-border w-full max-w-full min-w-0 overflow-hidden rounded-2xl border bg-white p-4 shadow-xs transition sm:p-5 ${
                   isLive
                     ? "border-emerald-300 ring-1 ring-emerald-200"
                     : "border-slate-200/80"
                 }`}
               >
-                <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                <div className="flex min-w-0 flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span
@@ -482,41 +482,43 @@ export default function SesiPage() {
                       <span className="rounded-md bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700 tabular-nums">
                         {formatJp(sesi.bobot_jp)} JP
                       </span>
-                      <span className="text-[11px] font-medium text-slate-500">
+                      <span className="min-w-0 break-words text-[11px] font-medium text-slate-500">
                         {group?.nama_kombel}
                       </span>
                     </div>
 
-                    <h2 className="mt-2 text-base font-bold text-slate-900">
+                    <h2 className="mt-2 min-w-0 break-words text-base font-bold leading-snug text-slate-900">
                       {sesi.judul_topik}
                     </h2>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                    <p className="mt-1 min-w-0 break-words text-xs leading-relaxed text-slate-600">
                       {sesi.deskripsi_materi}
                     </p>
 
-                    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-slate-600">
-                      <span className="inline-flex items-center gap-1.5 tabular-nums">
-                        <Clock className="h-3.5 w-3.5 text-blue-600" />
-                        {formatDateWita(sesi.waktu_mulai)} •{" "}
-                        {formatTimeRangeWita(
-                          sesi.waktu_mulai,
-                          sesi.waktu_selesai
-                        )}
+                    <div className="mt-3 flex flex-col gap-1.5 text-[11px] text-slate-600 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4">
+                      <span className="flex min-w-0 items-start gap-1.5 tabular-nums">
+                        <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-blue-600" />
+                        <span className="min-w-0 flex-1 break-words">
+                          {formatDateWita(sesi.waktu_mulai)} •{" "}
+                          {formatTimeRangeWita(
+                            sesi.waktu_mulai,
+                            sesi.waktu_selesai
+                          )}
+                        </span>
                       </span>
-                      <span className="inline-flex items-center gap-1.5">
+                      <span className="flex min-w-0 items-start gap-1.5">
                         {sesi.metode === "DARING" ? (
-                          <Video className="h-3.5 w-3.5 text-cyan-600" />
+                          <Video className="mt-0.5 h-3.5 w-3.5 shrink-0 text-cyan-600" />
                         ) : (
-                          <MapPin className="h-3.5 w-3.5 text-cyan-600" />
+                          <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-cyan-600" />
                         )}
-                        <span>
+                        <span className="min-w-0 flex-1 break-words">
                           {METODE_SESI_LABELS[sesi.metode]}:{" "}
                           {sesi.lokasi_atau_link_meeting}
                         </span>
                       </span>
-                      <span className="inline-flex items-center gap-1.5">
-                        <UserCheck className="h-3.5 w-3.5 text-slate-500" />
-                        <span>
+                      <span className="flex min-w-0 items-start gap-1.5">
+                        <UserCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-500" />
+                        <span className="min-w-0 flex-1 break-words">
                           Narasumber:{" "}
                           <strong className="font-semibold text-slate-800">
                             {speaker?.nama_lengkap}

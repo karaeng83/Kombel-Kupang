@@ -207,11 +207,11 @@ export function CertificateVerifierSection() {
   return (
     <section
       id="verifikasi"
-      className="mx-auto max-w-[1440px] px-4 py-10 sm:px-6 lg:px-8"
+      className="mx-auto w-full max-w-[1440px] px-4 py-10 sm:px-6 lg:px-8"
     >
-      <div className="overflow-hidden rounded-3xl bg-gradient-to-r from-blue-900 via-blue-800 to-sky-700 p-6 text-white shadow-xl sm:p-10">
-        <div className="grid items-center gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-5">
+      <div className="w-full max-w-full overflow-hidden rounded-3xl bg-gradient-to-r from-blue-900 via-blue-800 to-sky-700 p-5 text-white shadow-xl sm:p-10">
+        <div className="grid min-w-0 items-center gap-6 sm:gap-8 lg:grid-cols-12">
+          <div className="min-w-0 lg:col-span-5">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold text-cyan-200">
               <ShieldCheck className="h-3.5 w-3.5" />
               <span>Public QR & Nomor Verifier</span>
@@ -225,7 +225,7 @@ export function CertificateVerifierSection() {
             </p>
           </div>
 
-          <div className="lg:col-span-7">
+          <div className="min-w-0 lg:col-span-7">
             <CertificateVerifierForm variant="banner" />
           </div>
         </div>

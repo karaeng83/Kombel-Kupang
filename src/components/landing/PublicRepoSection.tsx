@@ -79,14 +79,14 @@ export function PublicRepoSection({
           return (
             <article
               key={doc.id}
-              className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs transition hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-md"
+              className="box-border flex w-full max-w-full min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs transition hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-md sm:p-5"
             >
-              <div>
-                <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span
                     className={`inline-flex items-center gap-1.5 rounded-lg px-2 py-0.5 text-[10px] font-semibold ${KATEGORI_DOC_CLASSES[doc.kategori]}`}
                   >
-                    <Icon className="h-3 w-3" />
+                    <Icon className="h-3 w-3 shrink-0" />
                     <span>{KATEGORI_DOC_LABELS[doc.kategori]}</span>
                   </span>
                   <span className="text-[10px] text-slate-400 tabular-nums">
@@ -94,13 +94,13 @@ export function PublicRepoSection({
                   </span>
                 </div>
 
-                <h3 className="mt-3 line-clamp-2 text-sm font-bold leading-snug text-slate-900">
+                <h3 className="mt-3 line-clamp-2 min-w-0 break-words text-sm font-bold leading-snug text-slate-900">
                   {doc.judul_dokumen}
                 </h3>
-                <p className="mt-1 truncate text-[11px] font-medium text-blue-700">
+                <p className="mt-1 min-w-0 break-words text-[11px] font-medium text-blue-700">
                   {groupName}
                 </p>
-                <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-slate-600">
+                <p className="mt-2 line-clamp-3 min-w-0 break-words text-xs leading-relaxed text-slate-600">
                   {doc.ringkasan_eksekutif}
                 </p>
               </div>

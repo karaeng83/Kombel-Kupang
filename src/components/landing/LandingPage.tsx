@@ -46,7 +46,7 @@ export function LandingPage() {
 
   if (!payload) {
     return (
-      <div className="min-h-screen bg-slate-50">
+      <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-slate-50">
         <PublicNavbar
           isLoggedIn={Boolean(currentUser)}
           onOpenVerifyModal={() => setVerifyModalOpen(true)}
@@ -59,13 +59,13 @@ export function LandingPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-slate-50 text-slate-900">
       <PublicNavbar
         isLoggedIn={Boolean(currentUser)}
         onOpenVerifyModal={() => setVerifyModalOpen(true)}
       />
 
-      <main>
+      <main className="w-full max-w-full min-w-0 overflow-x-hidden">
         <HeroSection
           stats={payload.stats}
           nextSession={payload.upcomingSessions[0]}

@@ -95,9 +95,9 @@ export function HeroSection({
           className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-blue-950/30 blur-3xl"
         />
 
-        <div className="relative mx-auto grid max-w-[1440px] items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+        <div className="relative mx-auto grid w-full max-w-[1440px] min-w-0 items-center gap-8 px-4 sm:gap-10 sm:px-6 lg:grid-cols-12 lg:px-8">
           {/* Left Column */}
-          <div className="animate-fade-up lg:col-span-7">
+          <div className="animate-fade-up min-w-0 lg:col-span-7">
             <span className="inline-flex items-center gap-2 rounded-full bg-blue-950/30 px-3.5 py-1.5 text-xs font-medium text-blue-100 ring-1 ring-white/20 backdrop-blur-sm">
               <span className="h-2 w-2 rounded-full bg-cyan-300" />
               <span>
@@ -139,8 +139,8 @@ export function HeroSection({
           </div>
 
           {/* Right Column: Digital Collaboration Visual Card + Floating Next Session Badge */}
-          <div className="animate-fade-up lg:col-span-5">
-            <div className="relative rounded-2xl border border-white/20 bg-white/10 p-5 shadow-2xl backdrop-blur-md">
+          <div className="animate-fade-up min-w-0 lg:col-span-5">
+            <div className="relative w-full max-w-full overflow-hidden rounded-2xl border border-white/20 bg-white/10 p-4 shadow-2xl backdrop-blur-md sm:p-5">
               <div className="flex items-center justify-between border-b border-white/15 pb-3">
                 <div>
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-cyan-200">

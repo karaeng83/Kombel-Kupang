@@ -53,25 +53,25 @@ export function PublicGroupsSection({
           return (
             <article
               key={group.id}
-              className="flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs transition hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-md"
+              className="box-border flex w-full max-w-full min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs transition hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-md"
             >
-              <div>
+              <div className="min-w-0">
                 <div className="h-2 w-full bg-gradient-to-r from-blue-700 via-blue-600 to-cyan-600" />
-                <div className="p-5">
+                <div className="p-4 sm:p-5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="rounded-lg bg-blue-50 px-2.5 py-1 text-[10px] font-semibold text-blue-700">
+                    <span className="min-w-0 break-words rounded-lg bg-blue-50 px-2.5 py-1 text-[10px] font-semibold text-blue-700">
                       {group.bidang_fokus}
                     </span>
-                    <span className="font-mono text-[10px] font-semibold text-slate-400">
+                    <span className="shrink-0 font-mono text-[10px] font-semibold text-slate-400">
                       {group.kode_kombel}
                     </span>
                   </div>
 
-                  <h3 className="mt-3 text-base font-bold leading-snug text-slate-900">
+                  <h3 className="mt-3 min-w-0 break-words text-base font-bold leading-snug text-slate-900">
                     {group.nama_kombel}
                   </h3>
 
-                  <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-slate-600">
+                  <p className="mt-2 line-clamp-3 min-w-0 break-words text-xs leading-relaxed text-slate-600">
                     {group.deskripsi}
                   </p>
                 </div>

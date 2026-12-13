@@ -69,7 +69,7 @@ export function ActivityChart({
   const hoveredPoint = hoveredIdx !== null ? data[hoveredIdx] : null;
 
   return (
-    <div className="flex h-full flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
+    <div className="box-border flex h-full w-full max-w-full min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-xs font-medium text-slate-500">

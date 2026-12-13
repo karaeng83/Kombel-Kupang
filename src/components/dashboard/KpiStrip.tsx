@@ -24,9 +24,9 @@ export function KpiStrip({ items }: { items: KpiItem[] }) {
   return (
     <section
       aria-label="Ringkasan Statistik Kombel"
-      className="grid grid-cols-1 divide-y divide-slate-200/80 rounded-2xl border border-slate-200/80 bg-white shadow-xs sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x"
+      className="grid w-full max-w-full grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
     >
-      {items.map((item, idx) => {
+      {items.map((item) => {
         const Icon = ICONS[item.icon];
         const toneClass =
           item.baselineTone === "up"
@@ -39,12 +39,10 @@ export function KpiStrip({ items }: { items: KpiItem[] }) {
           <div
             key={item.id}
             title={item.tooltip}
-            className={`flex flex-col justify-between p-4 sm:p-5 ${
-              idx >= 2 ? "sm:border-t sm:border-slate-200/80 lg:border-t-0" : ""
-            } ${idx % 2 === 1 ? "sm:border-l sm:border-slate-200/80 lg:border-l-0" : ""}`}
+            className="box-border flex w-full max-w-full min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs sm:p-5"
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-slate-600">
+              <span className="min-w-0 flex-1 break-words text-xs font-medium text-slate-600">
                 {item.label}
               </span>
               <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
@@ -52,7 +50,7 @@ export function KpiStrip({ items }: { items: KpiItem[] }) {
               </span>
             </div>
 
-            <div className="mt-2.5 flex items-baseline justify-between gap-2">
+            <div className="mt-2.5 flex flex-wrap items-baseline justify-between gap-2">
               <span className="text-2xl font-bold tracking-tight text-slate-900 tabular-nums">
                 {item.value}
               </span>

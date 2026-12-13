@@ -115,7 +115,7 @@ export default function SertifikatPage() {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="w-full max-w-full min-w-0 space-y-5 overflow-x-hidden">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
@@ -138,12 +138,12 @@ export default function SertifikatPage() {
       </header>
 
       {/* Summary Row */}
-      <div className="grid gap-4 lg:grid-cols-12">
-        <div className="lg:col-span-5">
+      <div className="grid w-full max-w-full grid-cols-1 gap-4 lg:grid-cols-12">
+        <div className="w-full max-w-full min-w-0 lg:col-span-5">
           <JpTargetTile currentJp={totalJp} targetJp={20} />
         </div>
 
-        <div className="grid grid-cols-1 divide-y divide-slate-200/80 rounded-2xl border border-slate-200/80 bg-white shadow-xs sm:grid-cols-3 sm:divide-x sm:divide-y-0 lg:col-span-7">
+        <div className="grid w-full max-w-full min-w-0 grid-cols-1 divide-y divide-slate-200/80 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs sm:grid-cols-3 sm:divide-x sm:divide-y-0 lg:col-span-7">
           <div className="flex flex-col justify-between p-5">
             <span className="text-xs font-medium text-slate-500">
               JP sebagai Peserta

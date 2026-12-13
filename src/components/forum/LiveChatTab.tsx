@@ -118,9 +118,9 @@ export function LiveChatTab() {
   };
 
   return (
-    <div className="grid overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs lg:h-[640px] lg:grid-cols-12">
+    <div className="grid w-full max-w-full min-w-0 grid-cols-1 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs lg:h-[640px] lg:grid-cols-12">
       {/* Left Sidebar: Kombel Chat Rooms */}
-      <aside className="flex flex-col border-b border-slate-200/80 bg-slate-50/70 lg:col-span-4 lg:border-b-0 lg:border-r">
+      <aside className="flex w-full max-w-full min-w-0 flex-col border-b border-slate-200/80 bg-slate-50/70 lg:col-span-4 lg:border-b-0 lg:border-r">
         <div className="flex items-center justify-between border-b border-slate-200/80 px-4 py-3.5">
           <div>
             <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700">
@@ -191,7 +191,7 @@ export function LiveChatTab() {
       </aside>
 
       {/* Right Live Chat Window */}
-      <section className="flex flex-col bg-white lg:col-span-8">
+      <section className="flex w-full max-w-full min-w-0 flex-col bg-white lg:col-span-8">
         {activeGroup ? (
           <>
             {/* Room Header */}
@@ -424,7 +424,7 @@ export function LiveChatTab() {
                   value={messageText}
                   onChange={(e) => setMessageText(e.target.value)}
                   placeholder={`Kirim pesan ke ${activeGroup.kode_kombel}...`}
-                  className="flex-1 rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-xs text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none"
+                  className="min-h-[44px] min-w-0 flex-1 rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-xs text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none sm:min-h-0"
                 />
 
                 <button

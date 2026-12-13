@@ -25,12 +25,12 @@ export function PublicNavbar({
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
-      <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+    <header className="sticky top-0 left-0 right-0 z-40 w-full max-w-full border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
+      <div className="mx-auto flex w-full max-w-[1440px] min-w-0 items-center justify-between gap-2 px-3.5 py-3 sm:gap-4 sm:px-6 lg:px-8">
         {/* Left: Official Kab. Kupang / Diskominfo Emblem + Title */}
-        <Link href="/#tentang" className="flex min-w-0 items-center gap-3">
+        <Link href="/#tentang" className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
           <DiskominfoLogo size="lg" />
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-bold leading-tight tracking-tight text-slate-900">
               Kombel Diskominfo Kupang
             </p>
@@ -92,7 +92,7 @@ export function PublicNavbar({
           onClick={() => setMobileOpen((v) => !v)}
           aria-expanded={mobileOpen}
           aria-label="Toggle menu navigasi"
-          className="inline-flex cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-slate-50 p-2 text-slate-700 hover:bg-slate-100 sm:hidden"
+          className="inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-slate-50 p-2 text-slate-700 hover:bg-slate-100 sm:hidden"
         >
           {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
         </button>

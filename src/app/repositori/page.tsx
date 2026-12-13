@@ -105,7 +105,7 @@ export default function RepositoriPage() {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="w-full max-w-full min-w-0 space-y-5 overflow-x-hidden">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
@@ -147,7 +147,7 @@ export default function RepositoriPage() {
             aria-label="Filter kelompok Kombel"
             value={kombelFilter}
             onChange={(e) => setKombelFilter(e.target.value)}
-            className="cursor-pointer rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 focus:border-blue-600 focus:outline-none"
+            className="min-h-[44px] w-full max-w-full min-w-0 cursor-pointer rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 focus:border-blue-600 focus:outline-none lg:min-h-0 lg:w-auto"
           >
             <option value="SEMUA">Semua Kelompok Kombel</option>
             {data.kombel_groups
@@ -213,14 +213,14 @@ export default function RepositoriPage() {
             return (
               <article
                 key={doc.id}
-                className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs transition hover:border-blue-300"
+                className="box-border flex w-full max-w-full min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs transition hover:border-blue-300 sm:p-5"
               >
-                <div>
-                  <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
                     <span
                       className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[10px] font-semibold ${KATEGORI_DOC_CLASSES[doc.kategori]}`}
                     >
-                      <Icon className="h-3.5 w-3.5" />
+                      <Icon className="h-3.5 w-3.5 shrink-0" />
                       <span>{KATEGORI_DOC_LABELS[doc.kategori]}</span>
                     </span>
                     <span className="text-[11px] text-slate-500 tabular-nums">
@@ -228,13 +228,13 @@ export default function RepositoriPage() {
                     </span>
                   </div>
 
-                  <h2 className="mt-3 text-sm font-bold leading-snug text-slate-900">
+                  <h2 className="mt-3 min-w-0 break-words text-sm font-bold leading-snug text-slate-900">
                     {doc.judul_dokumen}
                   </h2>
-                  <p className="mt-1 text-[11px] font-medium text-blue-700">
+                  <p className="mt-1 min-w-0 break-words text-[11px] font-medium text-blue-700">
                     {group?.nama_kombel}
                   </p>
-                  <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-slate-600">
+                  <p className="mt-2 line-clamp-3 min-w-0 break-words text-xs leading-relaxed text-slate-600">
                     {doc.ringkasan_eksekutif}
                   </p>
                 </div>
@@ -293,9 +293,9 @@ export default function RepositoriPage() {
                 {previewDoc.ringkasan_eksekutif}
               </p>
             </div>
-            <div className="flex items-center justify-between rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs">
-              <span className="text-slate-500">Lokasi Berkas / Tautan:</span>
-              <code className="font-mono text-[11px] font-semibold text-blue-700">
+            <div className="flex flex-col gap-1 rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs sm:flex-row sm:items-center sm:justify-between">
+              <span className="shrink-0 text-slate-500">Lokasi Berkas / Tautan:</span>
+              <code className="min-w-0 break-all font-mono text-[11px] font-semibold text-blue-700">
                 {previewDoc.file_url}
               </code>
             </div>

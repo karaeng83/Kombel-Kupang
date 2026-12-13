@@ -172,7 +172,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-slate-50 text-slate-900">
       {/* Desktop Left Sidebar: 300px fixed width */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-[300px] flex-col border-r border-slate-200/80 bg-white lg:flex">
         {/* Brand Header with Blue Gradient */}
@@ -342,26 +342,26 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* Mobile Top Header (< lg) */}
-      <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-slate-200/90 bg-white/95 px-3 py-2 backdrop-blur-md lg:hidden">
-        <div className="flex min-w-0 items-center gap-2">
+      <header className="sticky top-0 left-0 right-0 z-30 flex w-full max-w-full items-center justify-between gap-2 border-b border-slate-200/90 bg-white/95 px-3 py-2 backdrop-blur-md lg:hidden">
+        <div className="flex min-w-0 flex-1 items-center gap-2">
           <button
             type="button"
             onClick={() => setMobileMenuOpen(true)}
             aria-expanded={mobileMenuOpen}
             aria-label="Buka menu navigasi samping"
-            className="flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-800 transition hover:bg-slate-100"
+            className="flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-800 transition hover:bg-slate-100"
           >
             <Menu className="h-5 w-5" />
           </button>
 
-          <Link href="/" className="flex min-w-0 items-center gap-2">
+          <Link href="/" className="flex min-w-0 flex-1 items-center gap-2">
             <DiskominfoLogo size="sm" />
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <p className="truncate text-xs font-bold leading-tight text-slate-900">
                 {activeNav.shortLabel}
               </p>
               <p className="truncate text-[10px] text-slate-500">
-                Kombel Kupang
+                Kombel Diskominfo Kupang
               </p>
             </div>
           </Link>
@@ -549,13 +549,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       )}
 
       {/* Main Content Area offset by 300px sidebar on desktop */}
-      <div className="lg:pl-[300px]">
+      <div className="w-full max-w-full min-w-0 overflow-x-hidden lg:pl-[300px]">
         {(!isOnline || offlineQrQueue.length > 0) && (
-          <div className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-xs text-amber-900 sm:px-6 lg:px-8">
-            <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
+          <div className="w-full max-w-full border-b border-amber-200 bg-amber-50 px-4 py-2 text-xs text-amber-900 sm:px-6 lg:px-8">
+            <div className="mx-auto flex w-full max-w-[1600px] min-w-0 flex-wrap items-center justify-between gap-2">
+              <div className="flex min-w-0 flex-1 items-center gap-2">
                 <CloudOff className="h-4 w-4 shrink-0 text-amber-700" />
-                <span>
+                <span className="min-w-0 break-words">
                   {!isOnline
                     ? "Anda sedang offline. Bank Pengetahuan tersimpan tetap dapat dibuka & Scan QR masuk antrean lokal."
                     : `${offlineQrQueue.length} presensi QR offline menunggu sinkronisasi.`}
@@ -565,7 +565,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <button
                   type="button"
                   onClick={() => syncOfflineQrQueue()}
-                  className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg bg-amber-600 px-3 py-1 text-[11px] font-semibold text-white hover:bg-amber-700"
+                  className="inline-flex min-h-[36px] shrink-0 cursor-pointer items-center gap-1.5 rounded-lg bg-amber-600 px-3 py-1 text-[11px] font-semibold text-white hover:bg-amber-700"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
                   <span>Sinkronkan Sekarang</span>
@@ -575,7 +575,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         )}
 
-        <main className="mx-auto w-full max-w-[1600px] px-4 py-5 pb-24 sm:px-6 md:pb-7 lg:px-8 lg:py-7">
+        <main className="mx-auto w-full max-w-[1600px] min-w-0 overflow-x-hidden px-3.5 py-4 pb-24 sm:px-6 md:pb-7 lg:px-8 lg:py-7">
           {children}
         </main>
       </div>

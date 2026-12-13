@@ -100,7 +100,7 @@ export default function KelompokPage() {
   }, [data.kombel_members, data.users, detailGroup]);
 
   return (
-    <div className="space-y-5">
+    <div className="w-full max-w-full min-w-0 space-y-5 overflow-x-hidden">
       {/* Header */}
       <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -153,7 +153,7 @@ export default function KelompokPage() {
             ))}
           </select>
 
-          <div className="inline-flex rounded-xl bg-slate-100 p-1 text-[11px] font-medium">
+          <div className="flex w-full flex-wrap rounded-xl bg-slate-100 p-1 text-[11px] font-medium sm:inline-flex sm:w-auto">
             {(
               [
                 { key: "AKTIF", label: "Aktif" },
@@ -215,12 +215,12 @@ export default function KelompokPage() {
             return (
               <article
                 key={group.id}
-                className="flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs transition hover:border-blue-300"
+                className="box-border flex w-full max-w-full min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs transition hover:border-blue-300"
               >
                 {/* Top subtle gradient banner */}
-                <div>
+                <div className="min-w-0">
                   <div className="h-2 w-full bg-gradient-to-r from-blue-700 via-blue-600 to-cyan-600" />
-                  <div className="p-5">
+                  <div className="p-4 sm:p-5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-700">
                         {group.kode_kombel}
@@ -236,13 +236,13 @@ export default function KelompokPage() {
                       </span>
                     </div>
 
-                    <h2 className="mt-3 text-base font-bold leading-snug text-slate-900">
+                    <h2 className="mt-3 min-w-0 break-words text-base font-bold leading-snug text-slate-900">
                       {group.nama_kombel}
                     </h2>
-                    <p className="mt-1 text-[11px] font-semibold text-blue-700">
+                    <p className="mt-1 min-w-0 break-words text-[11px] font-semibold text-blue-700">
                       {group.bidang_fokus}
                     </p>
-                    <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-slate-600">
+                    <p className="mt-2 line-clamp-3 min-w-0 break-words text-xs leading-relaxed text-slate-600">
                       {group.deskripsi}
                     </p>
                   </div>

@@ -21,25 +21,37 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
+html,
+body {
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+
 html {
-  font-size: 120%; /* 19.2px comfortable readable root scale on desktop */
+  font-size: 16px; /* Mobile base root scale (< 640px) */
   scroll-behavior: smooth;
   scroll-padding-top: 84px;
 }
 
-@media (max-width: 767px) {
+@media (min-width: 640px) {
   html {
-    font-size: 16.5px; /* Mobile adaptive root scale so titles & badges fit cleanly */
+    font-size: 17.5px;
+  }
+}
+
+@media (min-width: 1024px) {
+  html {
+    font-size: 19.2px; /* 120% comfortable readable root scale on desktop */
   }
 }
 
 body {
+  width: 100%;
   background-color: #f8fafc;
   color: #0f172a;
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
   -webkit-tap-highlight-color: transparent;
 }
 

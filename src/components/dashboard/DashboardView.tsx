@@ -206,25 +206,25 @@ export function DashboardView() {
   );
 
   return (
-    <div className="space-y-5">
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
+    <div className="w-full max-w-full min-w-0 space-y-5 overflow-x-hidden">
+      <header className="flex w-full max-w-full min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
           <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
             Dashboard Kombel
           </h1>
-          <p className="mt-0.5 text-xs text-slate-500">
+          <p className="mt-0.5 break-words text-xs text-slate-500">
             Dinas Komunikasi dan Informatika Kabupaten Kupang
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 shadow-xs">
-            <Filter className="h-3.5 w-3.5 text-slate-400" />
+        <div className="flex w-full min-w-0 flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
+          <div className="flex min-h-[42px] w-full min-w-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 shadow-xs sm:min-h-0 sm:w-auto">
+            <Filter className="h-3.5 w-3.5 shrink-0 text-slate-400" />
             <select
               aria-label="Filter bidang Diskominfo"
               value={selectedBidang}
               onChange={(e) => setSelectedBidang(e.target.value)}
-              className="cursor-pointer bg-transparent text-xs font-medium text-slate-800 focus:outline-none"
+              className="w-full min-w-0 cursor-pointer truncate bg-transparent text-xs font-medium text-slate-800 focus:outline-none"
             >
               <option value="SEMUA">Semua Bidang</option>
               {data.master_bidang.map((b) => (
@@ -238,7 +238,7 @@ export function DashboardView() {
           <div
             role="group"
             aria-label="Rentang waktu"
-            className="inline-flex rounded-xl border border-slate-200 bg-white p-1 text-xs shadow-xs"
+            className="flex w-full rounded-xl border border-slate-200 bg-white p-1 text-xs shadow-xs sm:inline-flex sm:w-auto"
           >
             {(
               [
@@ -251,7 +251,7 @@ export function DashboardView() {
                 key={opt.key}
                 type="button"
                 onClick={() => setPeriodRange(opt.key)}
-                className={`cursor-pointer rounded-lg px-2.5 py-1 text-[11px] font-medium transition ${
+                className={`flex-1 cursor-pointer rounded-lg px-2.5 py-1.5 text-[11px] font-medium transition sm:flex-none sm:py-1 ${
                   periodRange === opt.key
                     ? "bg-blue-600 text-white"
                     : "text-slate-600 hover:text-slate-900"
@@ -269,26 +269,26 @@ export function DashboardView() {
         pendingSurveyCount > 0) && (
         <section
           aria-label="Perlu Perhatian"
-          className="grid gap-3 md:grid-cols-2 xl:grid-cols-3"
+          className="grid w-full max-w-full grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3"
         >
           {liveSession && (
-            <div className="flex items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-4 py-3">
-              <div className="flex min-w-0 items-center gap-2.5">
+            <div className="flex w-full max-w-full min-w-0 flex-col justify-between gap-3 overflow-hidden rounded-2xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 sm:flex-row sm:items-center">
+              <div className="flex min-w-0 flex-1 items-start gap-2.5 sm:items-center">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white">
                   <Radio className="h-4 w-4" />
                 </span>
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-800">
                     Sesi Sedang Berlangsung
                   </p>
-                  <p className="truncate text-xs font-semibold text-slate-900">
+                  <p className="min-w-0 break-words text-xs font-semibold leading-snug text-slate-900">
                     {liveSession.judul_topik}
                   </p>
                 </div>
               </div>
               <Link
                 href="/sesi"
-                className="shrink-0 rounded-xl bg-emerald-600 px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-emerald-700"
+                className="inline-flex min-h-[40px] w-full shrink-0 items-center justify-center rounded-xl bg-emerald-600 px-3 py-2 text-center text-[11px] font-semibold text-white transition hover:bg-emerald-700 sm:min-h-0 sm:w-auto sm:py-1.5"
               >
                 Check-In
               </Link>
@@ -297,16 +297,16 @@ export function DashboardView() {
 
           {canAccessAdmin &&
             (pendingGroupCount > 0 || pendingReportCount > 0) && (
-              <div className="flex items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50/70 px-4 py-3">
-                <div className="flex min-w-0 items-center gap-2.5">
+              <div className="flex w-full max-w-full min-w-0 flex-col justify-between gap-3 overflow-hidden rounded-2xl border border-amber-200 bg-amber-50/70 px-4 py-3 sm:flex-row sm:items-center">
+                <div className="flex min-w-0 flex-1 items-start gap-2.5 sm:items-center">
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-500 text-white">
                     <ShieldAlert className="h-4 w-4" />
                   </span>
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-800">
                       Antrean Verifikasi
                     </p>
-                    <p className="truncate text-xs font-semibold text-slate-900">
+                    <p className="min-w-0 break-words text-xs font-semibold leading-snug text-slate-900">
                       {pendingGroupCount} usulan kelompok • {pendingReportCount}{" "}
                       laporan sesi
                     </p>
@@ -314,7 +314,7 @@ export function DashboardView() {
                 </div>
                 <Link
                   href="/admin"
-                  className="shrink-0 rounded-xl bg-amber-600 px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-amber-700"
+                  className="inline-flex min-h-[40px] w-full shrink-0 items-center justify-center rounded-xl bg-amber-600 px-3 py-2 text-center text-[11px] font-semibold text-white transition hover:bg-amber-700 sm:min-h-0 sm:w-auto sm:py-1.5"
                 >
                   Tinjau
                 </Link>
@@ -322,23 +322,23 @@ export function DashboardView() {
             )}
 
           {pendingSurveyCount > 0 && (
-            <div className="flex items-center justify-between gap-3 rounded-2xl border border-blue-200 bg-blue-50/70 px-4 py-3">
-              <div className="flex min-w-0 items-center gap-2.5">
+            <div className="flex w-full max-w-full min-w-0 flex-col justify-between gap-3 overflow-hidden rounded-2xl border border-blue-200 bg-blue-50/70 px-4 py-3 sm:flex-row sm:items-center">
+              <div className="flex min-w-0 flex-1 items-start gap-2.5 sm:items-center">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white">
                   <CheckCircle2 className="h-4 w-4" />
                 </span>
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-blue-800">
                     Survey Evaluasi Sertifikat
                   </p>
-                  <p className="truncate text-xs font-semibold text-slate-900">
+                  <p className="min-w-0 break-words text-xs font-semibold leading-snug text-slate-900">
                     {pendingSurveyCount} sertifikat menunggu evaluasi
                   </p>
                 </div>
               </div>
               <Link
                 href="/sertifikat"
-                className="shrink-0 rounded-xl bg-blue-600 px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-blue-700"
+                className="inline-flex min-h-[40px] w-full shrink-0 items-center justify-center rounded-xl bg-blue-600 px-3 py-2 text-center text-[11px] font-semibold text-white transition hover:bg-blue-700 sm:min-h-0 sm:w-auto sm:py-1.5"
               >
                 Lengkapi
               </Link>
@@ -349,8 +349,8 @@ export function DashboardView() {
 
       <KpiStrip items={kpiItems} />
 
-      <div className="grid gap-5 lg:grid-cols-12">
-        <div className="lg:col-span-7">
+      <div className="grid w-full max-w-full grid-cols-1 gap-5 lg:grid-cols-12">
+        <div className="w-full max-w-full min-w-0 lg:col-span-7">
           <ActivityChart
             data={chartSeries}
             rangeLabel={
@@ -363,15 +363,15 @@ export function DashboardView() {
           />
         </div>
 
-        <div className="flex flex-col gap-4 lg:col-span-5">
+        <div className="flex w-full max-w-full min-w-0 flex-col gap-4 lg:col-span-5">
           <JpTargetTile currentJp={myTotalJp} targetJp={20} />
 
-          <div className="flex flex-1 flex-col justify-between rounded-2xl bg-gradient-to-br from-blue-700 via-blue-600 to-cyan-600 p-5 text-white shadow-xs">
-            <div>
+          <div className="flex w-full max-w-full min-w-0 flex-1 flex-col justify-between overflow-hidden rounded-2xl bg-gradient-to-br from-blue-700 via-blue-600 to-cyan-600 p-4 text-white shadow-xs sm:p-5">
+            <div className="min-w-0">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-blue-100">
                 Alur Pengembangan Kompetensi
               </p>
-              <h2 className="mt-1 text-base font-bold leading-snug">
+              <h2 className="mt-1 break-words text-base font-bold leading-snug">
                 Ikuti Sharing Session, catat refleksi belajar, dan klaim JP
                 terintegrasi SIMPEG-NG
               </h2>
@@ -379,14 +379,14 @@ export function DashboardView() {
             <div className="mt-4 flex flex-wrap gap-2">
               <Link
                 href="/sesi"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3.5 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-50"
+                className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-white px-3.5 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-50 sm:min-h-0 sm:flex-none"
               >
                 <CalendarClock className="h-3.5 w-3.5" />
                 <span>Jadwal Sesi</span>
               </Link>
               <Link
                 href="/forum"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-white/15 px-3.5 py-2 text-xs font-semibold text-white ring-1 ring-white/25 transition hover:bg-white/25"
+                className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-white/15 px-3.5 py-2 text-xs font-semibold text-white ring-1 ring-white/25 transition hover:bg-white/25 sm:min-h-0 sm:flex-none"
               >
                 <span>Forum Teknis</span>
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -396,14 +396,14 @@ export function DashboardView() {
         </div>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-12">
-        <div className="lg:col-span-6">
+      <div className="grid w-full max-w-full grid-cols-1 gap-5 lg:grid-cols-12">
+        <div className="w-full max-w-full min-w-0 lg:col-span-6">
           <RankedKombelList items={rankedKombel} />
         </div>
 
-        <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs lg:col-span-6">
-          <div className="flex items-center justify-between gap-2">
-            <div>
+        <section className="box-border w-full max-w-full min-w-0 overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs sm:p-6 lg:col-span-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="min-w-0 flex-1">
               <h2 className="text-sm font-semibold text-slate-900">
                 Agenda Sharing Session Terdekat
               </h2>
@@ -413,7 +413,7 @@ export function DashboardView() {
             </div>
             <Link
               href="/sesi"
-              className="text-xs font-semibold text-blue-600 hover:text-blue-700"
+              className="shrink-0 text-xs font-semibold text-blue-600 hover:text-blue-700"
             >
               Kelola Jadwal
             </Link>
@@ -427,10 +427,10 @@ export function DashboardView() {
               return (
                 <div
                   key={sesi.id}
-                  className="flex flex-col gap-1.5 py-3 sm:flex-row sm:items-center sm:justify-between"
+                  className="flex min-w-0 flex-col gap-1.5 py-3"
                 >
                   <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-1.5">
+                    <div className="flex flex-wrap items-center gap-2">
                       <span
                         className={`inline-flex rounded-md px-2 py-0.5 text-[10px] font-semibold ${STATUS_SESI_CLASSES[sesi.status_sesi]}`}
                       >
@@ -439,25 +439,27 @@ export function DashboardView() {
                       <span className="text-[11px] font-medium text-blue-700 tabular-nums">
                         {formatJp(sesi.bobot_jp)} JP
                       </span>
-                      <span className="truncate text-[11px] text-slate-500">
+                      <span className="min-w-0 break-words text-[11px] text-slate-500">
                         • {group?.kode_kombel}
                       </span>
                     </div>
-                    <p className="mt-1 truncate text-xs font-semibold text-slate-900">
+                    <p className="mt-1 min-w-0 break-words text-xs font-semibold leading-snug text-slate-900">
                       {sesi.judul_topik}
                     </p>
-                    <div className="mt-1 flex flex-wrap items-center gap-3 text-[11px] text-slate-500">
-                      <span className="inline-flex items-center gap-1 tabular-nums">
-                        <Clock className="h-3 w-3" />
-                        {formatDateWita(sesi.waktu_mulai)},{" "}
-                        {formatTimeRangeWita(
-                          sesi.waktu_mulai,
-                          sesi.waktu_selesai
-                        )}
+                    <div className="mt-1.5 flex flex-col gap-1 text-[11px] text-slate-500 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3 sm:gap-y-1">
+                      <span className="inline-flex min-w-0 items-center gap-1 tabular-nums">
+                        <Clock className="h-3 w-3 shrink-0" />
+                        <span className="min-w-0 break-words">
+                          {formatDateWita(sesi.waktu_mulai)},{" "}
+                          {formatTimeRangeWita(
+                            sesi.waktu_mulai,
+                            sesi.waktu_selesai
+                          )}
+                        </span>
                       </span>
-                      <span className="inline-flex items-center gap-1 truncate">
-                        <MapPin className="h-3 w-3 shrink-0" />
-                        <span className="truncate">
+                      <span className="flex min-w-0 flex-1 items-start gap-1">
+                        <MapPin className="mt-0.5 h-3 w-3 shrink-0" />
+                        <span className="min-w-0 flex-1 break-words">
                           {sesi.lokasi_atau_link_meeting}
                         </span>
                       </span>
