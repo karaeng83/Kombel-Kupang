@@ -8,6 +8,7 @@ import {
   BookOpen,
   CalendarClock,
   ChevronDown,
+  CloudOff,
   FolderKanban,
   Globe,
   IdCard,
@@ -15,8 +16,11 @@ import {
   LogOut,
   Menu,
   MessageSquare,
+  QrCode,
+  RefreshCw,
   RotateCcw,
   ShieldCheck,
+  WifiOff,
   X,
 } from "lucide-react";
 import { useKombelStore } from "@/lib/store";
@@ -28,6 +32,7 @@ import {
 import { AuthGate } from "@/components/layout/AuthGate";
 import { ToastContainer } from "@/components/ui/ToastContainer";
 import { DigitalIdCardModal } from "@/components/presensi/DigitalIdCardModal";
+import { ParticipantQrScannerModal } from "@/components/presensi/ParticipantQrScannerModal";
 import { DiskominfoLogo } from "@/components/ui/DiskominfoLogo";
 
 interface NavItem {
@@ -93,16 +98,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     loginAsUser,
     logout,
     resetDemoData,
+    isOnline,
+    offlineQrQueue,
+    syncOfflineQrQueue,
   } = useKombelStore();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [roleSwitcherOpen, setRoleSwitcherOpen] = useState(false);
   const [idCardOpen, setIdCardOpen] = useState(false);
+  const [qrScannerOpen, setQrScannerOpen] = useState(false);
 
   const isPublicLayoutRoute =
     pathname.startsWith("/verifikasi") ||
     pathname.startsWith("/beranda") ||
     pathname.startsWith("/login") ||
+    pathname.startsWith("/offline") ||
     (pathname === "/" && !currentUser);
 
   useEffect(() => {
@@ -119,7 +129,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("keydown", handleKey);
   }, [mobileMenuOpen]);
 
-  // Public routes (Landing Page on `/` when unauthenticated, `/beranda`, `/login`, `/verifikasi/*`)
+  // Public routes (Landing Page on `/` when unauthenticated, `/beranda`, `/login`, `/offline`, `/verifikasi/*`)
   if (isPublicLayoutRoute) {
     return (
       <>
@@ -158,6 +168,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       n.href === "/" ? pathname === "/" : pathname.startsWith(n.href)
     ) ?? visibleNav[0];
 
+  const isPathActive = (href: string) =>
+    href === "/" ? pathname === "/" : pathname.startsWith(href);
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       {/* Desktop Left Sidebar: 300px fixed width */}
@@ -183,10 +196,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           className="flex-1 space-y-1 overflow-y-auto px-3 py-4"
         >
           {visibleNav.map((item) => {
-            const isActive =
-              item.href === "/"
-                ? pathname === "/"
-                : pathname.startsWith(item.href);
+            const isActive = isPathActive(item.href);
             const Icon = item.icon;
             return (
               <Link
@@ -227,7 +237,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </nav>
 
         {/* Bottom Profile & Quick Role Switcher */}
-        <div className="border-t border-slate-200/80 bg-slate-50/70 p-3 space-y-2">
+        <div className="space-y-2 border-t border-slate-200/80 bg-slate-50/70 p-3">
           <div className="grid grid-cols-2 gap-1.5">
             <button
               type="button"
@@ -332,123 +342,329 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* Mobile Top Header (< lg) */}
-      <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 py-2.5 lg:hidden">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <DiskominfoLogo size="md" />
-          <div className="min-w-0">
-            <p className="truncate text-xs font-bold text-slate-900">
-              {activeNav.shortLabel}
-            </p>
-            <p className="truncate text-[10px] text-slate-500">
-              Kombel Diskominfo Kupang
-            </p>
-          </div>
+      <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-slate-200/90 bg-white/95 px-3 py-2 backdrop-blur-md lg:hidden">
+        <div className="flex min-w-0 items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(true)}
+            aria-expanded={mobileMenuOpen}
+            aria-label="Buka menu navigasi samping"
+            className="flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-800 transition hover:bg-slate-100"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+
+          <Link href="/" className="flex min-w-0 items-center gap-2">
+            <DiskominfoLogo size="sm" />
+            <div className="min-w-0">
+              <p className="truncate text-xs font-bold leading-tight text-slate-900">
+                {activeNav.shortLabel}
+              </p>
+              <p className="truncate text-[10px] text-slate-500">
+                Kombel Kupang
+              </p>
+            </div>
+          </Link>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setMobileMenuOpen((v) => !v)}
-          aria-expanded={mobileMenuOpen}
-          aria-label="Buka menu navigasi"
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-100"
-        >
-          {mobileMenuOpen ? (
-            <X className="h-4 w-4" />
-          ) : (
-            <Menu className="h-4 w-4" />
+        <div className="flex shrink-0 items-center gap-1.5">
+          {!isOnline && (
+            <span
+              title="Mode Offline"
+              className="inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-amber-200 bg-amber-50 px-2 py-1 text-[10px] font-bold text-amber-800"
+            >
+              <WifiOff className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Offline</span>
+            </span>
           )}
-          <span>Menu</span>
-        </button>
+          <button
+            type="button"
+            onClick={() => setIdCardOpen(true)}
+            aria-label="Buka Kartu ID Digital"
+            className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-100"
+          >
+            <IdCard className="h-4 w-4" />
+            <span className="hidden xs:inline sm:inline">ID Digital</span>
+          </button>
+        </div>
       </header>
 
-      {/* Mobile 3-column Menu Grid Popover */}
+      {/* Mobile Slide-Over Drawer Sidebar (< lg) */}
       {mobileMenuOpen && (
         <div
-          className="fixed inset-0 z-40 bg-slate-900/40 pt-14 backdrop-blur-[2px] lg:hidden"
+          className="fixed inset-0 z-50 flex bg-slate-900/45 backdrop-blur-[2px] lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu navigasi Kombel Diskominfo Kupang"
           onClick={(e) => {
             if (e.target === e.currentTarget) setMobileMenuOpen(false);
           }}
         >
-          <div className="mx-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xl">
-            <div className="grid grid-cols-3 gap-2">
+          <aside className="animate-slide-in-left flex h-full w-[300px] max-w-[85vw] flex-col bg-white shadow-2xl">
+            {/* Drawer Header with Blue Gradient */}
+            <div className="flex items-center justify-between gap-2 bg-gradient-to-br from-blue-700 via-blue-600 to-cyan-600 px-4 py-4 text-white">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <DiskominfoLogo size="md" framed />
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-bold leading-tight">
+                    Kombel Diskominfo
+                  </p>
+                  <p className="truncate text-[11px] text-blue-100">
+                    Kabupaten Kupang • WITA
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(false)}
+                aria-label="Tutup menu navigasi"
+                className="flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-xl text-white/90 hover:bg-white/15"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            {/* Drawer Navigation Links */}
+            <nav
+              aria-label="Navigasi Seluler"
+              className="flex-1 space-y-1 overflow-y-auto px-3 py-3"
+            >
               {visibleNav.map((item) => {
-                const isActive =
-                  item.href === "/"
-                    ? pathname === "/"
-                    : pathname.startsWith(item.href);
+                const isActive = isPathActive(item.href);
                 const Icon = item.icon;
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`flex flex-col items-center justify-center gap-1.5 rounded-xl p-2.5 text-center text-[11px] font-medium transition ${
+                    className={`flex min-h-[44px] items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-xs font-medium transition ${
                       isActive
-                        ? "bg-blue-50 font-semibold text-blue-700 ring-1 ring-blue-200"
-                        : "bg-slate-50 text-slate-700 hover:bg-slate-100"
+                        ? "bg-blue-50 font-semibold text-blue-700 ring-1 ring-inset ring-blue-200"
+                        : "text-slate-700 hover:bg-slate-100"
                     }`}
                   >
-                    <Icon className="h-4 w-4" strokeWidth={1.6} />
-                    <span className="line-clamp-2 leading-tight">
-                      {item.shortLabel}
+                    <span className="flex min-w-0 items-center gap-2.5">
+                      <Icon
+                        className={`h-4 w-4 shrink-0 ${
+                          isActive ? "text-blue-600" : "text-slate-400"
+                        }`}
+                      />
+                      <span className="truncate">{item.label}</span>
                     </span>
+                    {item.href === "/admin" && pendingApprovalsCount > 0 && (
+                      <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-amber-100 px-1.5 text-[10px] font-bold text-amber-800 tabular-nums">
+                        {pendingApprovalsCount}
+                      </span>
+                    )}
                   </Link>
                 );
               })}
-            </div>
 
-            <div className="mt-4 border-t border-slate-200 pt-3">
-              <div className="flex items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="truncate text-xs font-semibold text-slate-900">
-                    {currentUser.nama_lengkap}
-                  </p>
-                  <p className="text-[10px] text-slate-500">
-                    {ROLE_SHORT_LABELS[currentUser.role]} •{" "}
-                    {currentUser.bidang_unit_kerja}
-                  </p>
-                </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setQrScannerOpen(true);
+                }}
+                className="mt-2 flex min-h-[44px] w-full cursor-pointer items-center gap-2.5 rounded-xl bg-gradient-to-r from-blue-700 via-blue-600 to-cyan-600 px-3 py-2.5 text-xs font-semibold text-white shadow-xs"
+              >
+                <QrCode className="h-4 w-4 shrink-0" />
+                <span>Scan QR Presensi Sesi</span>
+              </button>
+            </nav>
+
+            {/* Drawer Footer Profile & Quick Controls */}
+            <div className="space-y-2.5 border-t border-slate-200 bg-slate-50/80 p-3.5 pb-safe">
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    setIdCardOpen(true);
+                  }}
+                  className="flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-2.5 py-2 text-xs font-semibold text-blue-700"
+                >
+                  <IdCard className="h-4 w-4" />
+                  <span>ID Digital</span>
+                </button>
+                <Link
+                  href="/beranda"
+                  className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-700"
+                >
+                  <Globe className="h-4 w-4" />
+                  <span>Beranda</span>
+                </Link>
+              </div>
+
+              <div className="rounded-xl border border-slate-200 bg-white p-2.5">
+                <p className="truncate text-xs font-semibold text-slate-900">
+                  {currentUser.nama_lengkap}
+                </p>
+                <p className="truncate text-[10px] text-slate-500">
+                  {ROLE_SHORT_LABELS[currentUser.role]} •{" "}
+                  {currentUser.bidang_unit_kerja}
+                </p>
+                <label className="mt-2 block text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                  Ganti Akun / Peran Demo
+                </label>
+                <select
+                  value={currentUser.id}
+                  onChange={(e) => {
+                    loginAsUser(e.target.value);
+                    setMobileMenuOpen(false);
+                  }}
+                  className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs text-slate-800"
+                >
+                  {data.users.map((u) => (
+                    <option key={u.id} value={u.id}>
+                      {u.nama_lengkap} ({ROLE_SHORT_LABELS[u.role]})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    resetDemoData();
+                    setMobileMenuOpen(false);
+                  }}
+                  className="flex min-h-[44px] cursor-pointer items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-700"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  <span>Reset Demo</span>
+                </button>
                 <button
                   type="button"
                   onClick={logout}
-                  className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-rose-50 px-2.5 py-1.5 text-[11px] font-semibold text-rose-700"
+                  className="flex min-h-[44px] cursor-pointer items-center justify-center gap-1 rounded-xl bg-rose-50 px-2.5 py-2 text-xs font-semibold text-rose-700"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                   <span>Keluar</span>
                 </button>
               </div>
-              <label className="mt-2.5 block text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                Ganti Akun / Peran Demo
-              </label>
-              <select
-                value={currentUser.id}
-                onChange={(e) => {
-                  loginAsUser(e.target.value);
-                  setMobileMenuOpen(false);
-                }}
-                className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-800"
-              >
-                {data.users.map((u) => (
-                  <option key={u.id} value={u.id}>
-                    {u.nama_lengkap} ({ROLE_SHORT_LABELS[u.role]})
-                  </option>
-                ))}
-              </select>
             </div>
-          </div>
+          </aside>
         </div>
       )}
 
       {/* Main Content Area offset by 300px sidebar on desktop */}
       <div className="lg:pl-[300px]">
-        <main className="mx-auto w-full max-w-[1600px] px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
+        {(!isOnline || offlineQrQueue.length > 0) && (
+          <div className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-xs text-amber-900 sm:px-6 lg:px-8">
+            <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <CloudOff className="h-4 w-4 shrink-0 text-amber-700" />
+                <span>
+                  {!isOnline
+                    ? "Anda sedang offline. Bank Pengetahuan tersimpan tetap dapat dibuka & Scan QR masuk antrean lokal."
+                    : `${offlineQrQueue.length} presensi QR offline menunggu sinkronisasi.`}
+                </span>
+              </div>
+              {isOnline && offlineQrQueue.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => syncOfflineQrQueue()}
+                  className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg bg-amber-600 px-3 py-1 text-[11px] font-semibold text-white hover:bg-amber-700"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  <span>Sinkronkan Sekarang</span>
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
+        <main className="mx-auto w-full max-w-[1600px] px-4 py-5 pb-24 sm:px-6 md:pb-7 lg:px-8 lg:py-7">
           {children}
         </main>
       </div>
+
+      {/* Mobile Fixed Bottom Navigation Bar (< md) */}
+      <nav
+        aria-label="Navigasi Cepat Bawah"
+        className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-slate-200/90 bg-white/95 backdrop-blur-md md:hidden"
+      >
+        <div className="mx-auto grid max-w-lg grid-cols-5 items-center px-1 pt-1">
+          <Link
+            href="/"
+            className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-[10px] transition ${
+              isPathActive("/")
+                ? "font-semibold text-blue-700"
+                : "font-medium text-slate-500 hover:text-slate-900"
+            }`}
+          >
+            <LayoutDashboard className="h-4 w-4" strokeWidth={isPathActive("/") ? 2 : 1.6} />
+            <span>Beranda</span>
+          </Link>
+
+          <Link
+            href="/kelompok"
+            className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-[10px] transition ${
+              isPathActive("/kelompok")
+                ? "font-semibold text-blue-700"
+                : "font-medium text-slate-500 hover:text-slate-900"
+            }`}
+          >
+            <FolderKanban
+              className="h-4 w-4"
+              strokeWidth={isPathActive("/kelompok") ? 2 : 1.6}
+            />
+            <span>Kelompok</span>
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => setQrScannerOpen(true)}
+            aria-label="Scan QR Presensi"
+            className="-mt-4 flex min-h-[52px] cursor-pointer flex-col items-center justify-center gap-0.5"
+          >
+            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-700 via-blue-600 to-cyan-600 text-white shadow-lg ring-4 ring-white">
+              <QrCode className="h-5 w-5" />
+            </span>
+            <span className="text-[10px] font-bold text-blue-700">Scan QR</span>
+          </button>
+
+          <Link
+            href="/forum"
+            className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-[10px] transition ${
+              isPathActive("/forum")
+                ? "font-semibold text-blue-700"
+                : "font-medium text-slate-500 hover:text-slate-900"
+            }`}
+          >
+            <MessageSquare
+              className="h-4 w-4"
+              strokeWidth={isPathActive("/forum") ? 2 : 1.6}
+            />
+            <span>Forum</span>
+          </Link>
+
+          <Link
+            href="/sertifikat"
+            className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-[10px] transition ${
+              isPathActive("/sertifikat")
+                ? "font-semibold text-blue-700"
+                : "font-medium text-slate-500 hover:text-slate-900"
+            }`}
+          >
+            <Award
+              className="h-4 w-4"
+              strokeWidth={isPathActive("/sertifikat") ? 2 : 1.6}
+            />
+            <span>Sertifikat</span>
+          </Link>
+        </div>
+      </nav>
 
       <ToastContainer />
       <DigitalIdCardModal
         open={idCardOpen}
         onClose={() => setIdCardOpen(false)}
+      />
+      <ParticipantQrScannerModal
+        open={qrScannerOpen}
+        onClose={() => setQrScannerOpen(false)}
       />
     </div>
   );

@@ -1,7 +1,16 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { KombelStoreProvider } from "@/lib/store";
 import { AppShell } from "@/components/layout/AppShell";
+import { PwaRegistrar } from "@/components/pwa/PwaRegistrar";
+import { PwaInstallBanner } from "@/components/pwa/PwaInstallBanner";
+
+export const viewport: Viewport = {
+  themeColor: "#1d4ed8",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
 
 export const metadata: Metadata = {
   title: {
@@ -10,6 +19,12 @@ export const metadata: Metadata = {
   },
   description:
     "Platform manajemen Komunitas Belajar (Community of Practice), Sharing Session, Bank Pengetahuan Terbuka, Forum Teknis, dan Verifikasi Sertifikat TTE Dinas Komunikasi dan Informatika Kabupaten Kupang.",
+  manifest: "/manifest.json",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Kombel Kupang",
+  },
   keywords: [
     "Kombel Diskominfo Kupang",
     "Komunitas Belajar ASN",
@@ -32,8 +47,13 @@ export const metadata: Metadata = {
     follow: true,
   },
   icons: {
-    icon: "/images/logo-diskominfo-kupang.png",
-    apple: "/images/logo-diskominfo-kupang.png",
+    icon: [
+      { url: "/icons/icon-192x192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512x512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [
+      { url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
   },
 };
 
@@ -46,7 +66,9 @@ export default function RootLayout({
     <html lang="id">
       <body className="min-h-screen bg-slate-50 text-slate-900 antialiased">
         <KombelStoreProvider>
+          <PwaRegistrar />
           <AppShell>{children}</AppShell>
+          <PwaInstallBanner />
         </KombelStoreProvider>
       </body>
     </html>

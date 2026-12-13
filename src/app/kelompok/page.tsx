@@ -116,7 +116,7 @@ export default function KelompokPage() {
         <button
           type="button"
           onClick={() => setCreateOpen(true)}
-          className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-700 via-blue-600 to-cyan-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:opacity-95"
+          className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-700 via-blue-600 to-cyan-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:opacity-95 sm:min-h-0"
         >
           <FolderPlus className="h-4 w-4" />
           <span>
@@ -143,7 +143,7 @@ export default function KelompokPage() {
             aria-label="Filter bidang"
             value={bidangFilter}
             onChange={(e) => setBidangFilter(e.target.value)}
-            className="cursor-pointer rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 focus:border-blue-600 focus:outline-none"
+            className="min-h-[44px] w-full cursor-pointer rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 focus:border-blue-600 focus:outline-none sm:min-h-0 sm:w-auto"
           >
             <option value="SEMUA">Semua Bidang</option>
             {data.master_bidang.map((b) => (
@@ -306,7 +306,7 @@ export default function KelompokPage() {
                         <button
                           type="button"
                           onClick={() => joinGroup(group.id)}
-                          className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-blue-700"
+                          className="inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-blue-700 sm:min-h-0"
                         >
                           <UserPlus className="h-3.5 w-3.5" />
                           <span>Gabung Kelompok</span>
@@ -321,7 +321,7 @@ export default function KelompokPage() {
                     <button
                       type="button"
                       onClick={() => setDetailGroup(group)}
-                      className="cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+                      className="min-h-[44px] cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 sm:min-h-0"
                     >
                       Anggota
                     </button>

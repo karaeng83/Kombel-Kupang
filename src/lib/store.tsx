@@ -6,6 +6,7 @@ import React, {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import { INITIAL_SEED_DATA } from "@/lib/seed-data";
@@ -37,6 +38,18 @@ import type {
 const STORAGE_KEY = "kombel_diskominfo_kupang_v2";
 const AUTH_USER_KEY = "kombel_diskominfo_active_user_v1";
 const REALTIME_CHANNEL = "kombel_diskominfo_realtime_v1";
+const OFFLINE_QR_QUEUE_KEY = "kombel_offline_qr_queue_v1";
+
+export interface OfflineQrAttendanceItem {
+  id: string;
+  session_id: string;
+  user_id: string;
+  tokenOrCode: string;
+  koordinat_gps?: string;
+  perangkat_info?: string;
+  catatan_refleksi?: string;
+  scanned_at: string;
+}
 
 export interface ToastMessage {
   id: string;
@@ -166,6 +179,16 @@ interface KombelContextValue {
     error?: string;
   };
   savePresensiRefleksi: (sessionId: string, catatanRefleksi: string) => boolean;
+  isOnline: boolean;
+  offlineQrQueue: OfflineQrAttendanceItem[];
+  queueOfflineQrCheckIn: (
+    input: QrCheckInInput & { catatan_refleksi?: string }
+  ) => { ok: boolean; queueId?: string; error?: string };
+  updateOfflineQrRefleksi: (
+    queueId: string,
+    catatanRefleksi: string
+  ) => boolean;
+  syncOfflineQrQueue: () => number;
   checkInViaBarcodeKiosk: (input: BarcodeKioskInput) => BarcodeKioskResult;
   updatePresensiByManager: (
     presensiId: string,
@@ -235,6 +258,15 @@ export function KombelStoreProvider({
   const [isHydrated, setIsHydrated] = useState(false);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [realtimeConnected, setRealtimeConnected] = useState(false);
+  const [isOnline, setIsOnline] = useState(true);
+  const [offlineQrQueue, setOfflineQrQueue] = useState<
+    OfflineQrAttendanceItem[]
+  >([]);
+  const offlineQueueRef = useRef<OfflineQrAttendanceItem[]>([]);
+
+  useEffect(() => {
+    offlineQueueRef.current = offlineQrQueue;
+  }, [offlineQrQueue]);
 
   const broadcastStateUpdate = useCallback((nextState: KombelDatabaseState) => {
     try {
@@ -269,6 +301,15 @@ export function KombelStoreProvider({
       } else if (savedUser) {
         setActiveUserId(savedUser);
       }
+      const savedQueue = window.localStorage.getItem(OFFLINE_QR_QUEUE_KEY);
+      if (savedQueue) {
+        const parsedQueue = JSON.parse(savedQueue) as OfflineQrAttendanceItem[];
+        if (Array.isArray(parsedQueue)) {
+          setOfflineQrQueue(parsedQueue);
+          offlineQueueRef.current = parsedQueue;
+        }
+      }
+      setIsOnline(typeof navigator !== "undefined" ? navigator.onLine : true);
     } catch {
       // Fall back to seed data
     } finally {
@@ -366,6 +407,18 @@ export function KombelStoreProvider({
       // Ignore storage errors
     }
   }, [activeUserId, isHydrated]);
+
+  useEffect(() => {
+    if (!isHydrated) return;
+    try {
+      window.localStorage.setItem(
+        OFFLINE_QR_QUEUE_KEY,
+        JSON.stringify(offlineQrQueue)
+      );
+    } catch {
+      // Ignore storage errors
+    }
+  }, [offlineQrQueue, isHydrated]);
 
   const dismissToast = useCallback((id: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
@@ -926,6 +979,246 @@ export function KombelStoreProvider({
     },
     [broadcastStateUpdate, currentUser, pushToast]
   );
+
+  const queueOfflineQrCheckIn = useCallback(
+    (input: QrCheckInInput & { catatan_refleksi?: string }) => {
+      if (!currentUser) {
+        return { ok: false, error: "Silakan login terlebih dahulu." };
+      }
+
+      const raw = input.tokenOrCode.trim();
+      if (!raw) {
+        return { ok: false, error: "Kode token atau QR Code kosong." };
+      }
+
+      const matchedToken = data.sesi_qr_tokens.find(
+        (t) =>
+          (t.session_id === input.session_id || !input.session_id) &&
+          (t.token_unik.toUpperCase() === raw.toUpperCase() ||
+            t.kode_cadangan.toUpperCase() === raw.toUpperCase())
+      );
+
+      const targetSession =
+        data.kombel_sessions.find((s) => s.id === input.session_id) ??
+        (matchedToken
+          ? data.kombel_sessions.find((s) => s.id === matchedToken.session_id)
+          : data.kombel_sessions[0]);
+
+      if (!targetSession) {
+        return { ok: false, error: "Sesi belajar tidak ditemukan." };
+      }
+
+      const queueItem: OfflineQrAttendanceItem = {
+        id: makeId("offline-qr"),
+        session_id: targetSession.id,
+        user_id: currentUser.id,
+        tokenOrCode: raw,
+        koordinat_gps: input.koordinat_gps,
+        perangkat_info:
+          input.perangkat_info ||
+          (typeof navigator !== "undefined"
+            ? navigator.userAgent.slice(0, 64)
+            : "PWA Offline Client"),
+        catatan_refleksi: input.catatan_refleksi,
+        scanned_at: new Date().toISOString(),
+      };
+
+      setOfflineQrQueue((prev) => {
+        const next = [
+          ...prev.filter(
+            (q) =>
+              !(
+                q.session_id === targetSession.id &&
+                q.user_id === currentUser.id
+              )
+          ),
+          queueItem,
+        ];
+        offlineQueueRef.current = next;
+        return next;
+      });
+
+      if (typeof navigator !== "undefined" && "serviceWorker" in navigator) {
+        navigator.serviceWorker.ready
+          .then((reg) => {
+            const regWithSync = reg as ServiceWorkerRegistration & {
+              sync?: { register: (tag: string) => Promise<void> };
+            };
+            if (regWithSync.sync) {
+              return regWithSync.sync.register("kombel-qr-presensi-sync");
+            }
+          })
+          .catch(() => {});
+      }
+
+      pushToast({
+        type: "info",
+        title: "Presensi QR disimpan ke antrean offline",
+        description:
+          "Akan tersinkronisasi otomatis saat koneksi internet kembali.",
+      });
+      return { ok: true, queueId: queueItem.id };
+    },
+    [currentUser, data.kombel_sessions, data.sesi_qr_tokens, pushToast]
+  );
+
+  const updateOfflineQrRefleksi = useCallback(
+    (queueId: string, catatanRefleksi: string) => {
+      if (catatanRefleksi.trim().length < 10) {
+        pushToast({
+          type: "error",
+          title: "Refleksi terlalu singkat",
+          description: "Tuliskan minimal 10 karakter ringkasan pembelajaran.",
+        });
+        return false;
+      }
+
+      setOfflineQrQueue((prev) => {
+        const next = prev.map((q) =>
+          q.id === queueId
+            ? { ...q, catatan_refleksi: catatanRefleksi.trim() }
+            : q
+        );
+        offlineQueueRef.current = next;
+        return next;
+      });
+
+      pushToast({
+        type: "success",
+        title: "Refleksi & presensi offline tersimpan",
+        description:
+          "Antrean akan disinkronkan otomatis saat perangkat kembali online.",
+      });
+      return true;
+    },
+    [pushToast]
+  );
+
+  const syncOfflineQrQueue = useCallback(() => {
+    const pending = offlineQueueRef.current;
+    if (pending.length === 0) return 0;
+
+    let syncedCount = 0;
+
+    setData((prev) => {
+      let updatedPresensi = [...prev.kombel_presensi];
+
+      for (const item of pending) {
+        const needle = item.tokenOrCode.trim().toUpperCase();
+        const matchedToken = prev.sesi_qr_tokens.find(
+          (t) =>
+            (t.session_id === item.session_id || !item.session_id) &&
+            (t.token_unik.toUpperCase() === needle ||
+              t.kode_cadangan.toUpperCase() === needle)
+        );
+
+        const targetSession =
+          prev.kombel_sessions.find((s) => s.id === item.session_id) ??
+          (matchedToken
+            ? prev.kombel_sessions.find((s) => s.id === matchedToken.session_id)
+            : undefined);
+
+        if (!targetSession) continue;
+
+        const isValidOfflineToken =
+          Boolean(matchedToken) ||
+          targetSession.kode_presensi.toUpperCase() === needle ||
+          needle.startsWith("KOMBEL-QR-") ||
+          /^\d{6}$/.test(needle);
+
+        if (!isValidOfflineToken) continue;
+
+        syncedCount += 1;
+        const existingIdx = updatedPresensi.findIndex(
+          (p) =>
+            p.session_id === targetSession.id && p.user_id === item.user_id
+        );
+        const deviceInfo = `${item.perangkat_info || "PWA Mobile"} (Offline Queue Sync)`;
+        const reflection = item.catatan_refleksi?.trim() ?? "";
+
+        if (existingIdx >= 0) {
+          const existing = updatedPresensi[existingIdx];
+          updatedPresensi[existingIdx] = {
+            ...existing,
+            status_hadir: "HADIR",
+            waktu_check_in: item.scanned_at,
+            catatan_refleksi: reflection || existing.catatan_refleksi,
+            metode_presensi: "SCAN_QR_PESERTA",
+            kode_token_terpakai: matchedToken?.kode_cadangan ?? needle,
+            koordinat_gps: item.koordinat_gps ?? existing.koordinat_gps,
+            perangkat_info: deviceInfo,
+          };
+        } else {
+          updatedPresensi.push({
+            id: makeId("pres"),
+            session_id: targetSession.id,
+            user_id: item.user_id,
+            waktu_check_in: item.scanned_at,
+            status_hadir: "HADIR",
+            catatan_refleksi: reflection,
+            status_kelulusan: "BELUM_DINILAI",
+            metode_presensi: "SCAN_QR_PESERTA",
+            kode_token_terpakai: matchedToken?.kode_cadangan ?? needle,
+            koordinat_gps: item.koordinat_gps,
+            perangkat_info: deviceInfo,
+          });
+        }
+      }
+
+      const next = { ...prev, kombel_presensi: updatedPresensi };
+      broadcastStateUpdate(next);
+      return next;
+    });
+
+    offlineQueueRef.current = [];
+    setOfflineQrQueue([]);
+
+    if (syncedCount > 0) {
+      pushToast({
+        type: "success",
+        title: `${syncedCount} presensi QR offline berhasil disinkronkan`,
+        description: "Data kehadiran dan refleksi kini tercatat di server.",
+      });
+    }
+    return syncedCount;
+  }, [broadcastStateUpdate, pushToast]);
+
+  useEffect(() => {
+    if (!isHydrated || typeof window === "undefined") return;
+
+    if (navigator.onLine && offlineQueueRef.current.length > 0) {
+      syncOfflineQrQueue();
+    }
+
+    const handleOnline = () => {
+      setIsOnline(true);
+      if (offlineQueueRef.current.length > 0) {
+        syncOfflineQrQueue();
+      } else {
+        pushToast({
+          type: "success",
+          title: "Koneksi internet tersambung kembali",
+        });
+      }
+    };
+
+    const handleOffline = () => {
+      setIsOnline(false);
+      pushToast({
+        type: "info",
+        title: "Anda sedang offline",
+        description:
+          "Bank Pengetahuan tersimpan tetap dapat dibaca & scan QR masuk antrean lokal.",
+      });
+    };
+
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("offline", handleOffline);
+    return () => {
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("offline", handleOffline);
+    };
+  }, [isHydrated, pushToast, syncOfflineQrQueue]);
 
   const checkInViaBarcodeKiosk = useCallback(
     (input: BarcodeKioskInput): BarcodeKioskResult => {
@@ -1501,6 +1794,11 @@ export function KombelStoreProvider({
     generateQrToken,
     checkInViaQrToken,
     savePresensiRefleksi,
+    isOnline,
+    offlineQrQueue,
+    queueOfflineQrCheckIn,
+    updateOfflineQrRefleksi,
+    syncOfflineQrQueue,
     checkInViaBarcodeKiosk,
     updatePresensiByManager,
     submitSessionReport,

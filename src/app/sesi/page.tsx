@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   Calendar,
   CalendarPlus,
@@ -116,6 +116,15 @@ export default function SesiPage() {
     useState<KombelSession | null>(null);
   const [idCardOpen, setIdCardOpen] = useState(false);
   const [kioskSession, setKioskSession] = useState<KombelSession | null>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("scan") === "1") {
+      setScannerInitialSession(null);
+      setScannerOpen(true);
+    }
+  }, []);
 
   const approvedGroups = useMemo(
     () =>
@@ -269,7 +278,7 @@ export default function SesiPage() {
               setScannerInitialSession(null);
               setScannerOpen(true);
             }}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100"
+            className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100 sm:min-h-0"
           >
             <QrCode className="h-4 w-4" />
             <span>Scan QR Presensi</span>
@@ -278,7 +287,7 @@ export default function SesiPage() {
           <button
             type="button"
             onClick={() => setIdCardOpen(true)}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 sm:min-h-0"
           >
             <IdCard className="h-4 w-4 text-blue-600" />
             <span>Kartu ID Digital</span>
@@ -288,7 +297,7 @@ export default function SesiPage() {
             <button
               type="button"
               onClick={() => setCreateOpen(true)}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-700 via-blue-600 to-cyan-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:opacity-95"
+              className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-700 via-blue-600 to-cyan-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:opacity-95 sm:min-h-0"
             >
               <CalendarPlus className="h-4 w-4" />
               <span>Jadwalkan Sesi</span>
@@ -365,65 +374,69 @@ export default function SesiPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] font-semibold text-slate-500">
-            {WEEKDAYS.map((w) => (
-              <div key={w} className="py-1.5">
-                {w}
+          <div className="-mx-2 overflow-x-auto px-2">
+            <div className="min-w-[540px]">
+              <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] font-semibold text-slate-500">
+                {WEEKDAYS.map((w) => (
+                  <div key={w} className="py-1.5">
+                    {w}
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
 
-          <div className="grid grid-cols-7 gap-1.5">
-            {calendarDays.map((cell, idx) => {
-              if (!cell.day || !cell.dateStr) {
-                return (
-                  <div
-                    key={idx}
-                    className="min-h-20 rounded-xl bg-slate-50/50 p-1.5"
-                  />
-                );
-              }
-              const daySessions = filteredSessions.filter((s) =>
-                s.waktu_mulai.startsWith(cell.dateStr ?? "")
-              );
-              const isToday = cell.dateStr === "2026-12-13";
-              return (
-                <div
-                  key={cell.dateStr}
-                  className={`min-h-20 rounded-xl border p-1.5 ${
-                    isToday
-                      ? "border-blue-400 bg-blue-50/40"
-                      : "border-slate-200/80 bg-white"
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span
-                      className={`text-[11px] font-semibold tabular-nums ${
-                        isToday ? "text-blue-700" : "text-slate-700"
+              <div className="grid grid-cols-7 gap-1.5">
+                {calendarDays.map((cell, idx) => {
+                  if (!cell.day || !cell.dateStr) {
+                    return (
+                      <div
+                        key={idx}
+                        className="min-h-20 rounded-xl bg-slate-50/50 p-1.5"
+                      />
+                    );
+                  }
+                  const daySessions = filteredSessions.filter((s) =>
+                    s.waktu_mulai.startsWith(cell.dateStr ?? "")
+                  );
+                  const isToday = cell.dateStr === "2026-12-13";
+                  return (
+                    <div
+                      key={cell.dateStr}
+                      className={`min-h-20 rounded-xl border p-1.5 ${
+                        isToday
+                          ? "border-blue-400 bg-blue-50/40"
+                          : "border-slate-200/80 bg-white"
                       }`}
                     >
-                      {cell.day}
-                    </span>
-                    {isToday && (
-                      <span className="h-1.5 w-1.5 rounded-full bg-blue-600" />
-                    )}
-                  </div>
-                  <div className="mt-1 space-y-1">
-                    {daySessions.map((sesi) => (
-                      <button
-                        key={sesi.id}
-                        type="button"
-                        onClick={() => openCheckIn(sesi)}
-                        className="block w-full cursor-pointer truncate rounded-md bg-blue-600 px-1.5 py-0.5 text-left text-[10px] font-medium text-white hover:bg-blue-700"
-                        title={sesi.judul_topik}
-                      >
-                        {sesi.judul_topik}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              );
-            })}
+                      <div className="flex items-center justify-between">
+                        <span
+                          className={`text-[11px] font-semibold tabular-nums ${
+                            isToday ? "text-blue-700" : "text-slate-700"
+                          }`}
+                        >
+                          {cell.day}
+                        </span>
+                        {isToday && (
+                          <span className="h-1.5 w-1.5 rounded-full bg-blue-600" />
+                        )}
+                      </div>
+                      <div className="mt-1 space-y-1">
+                        {daySessions.map((sesi) => (
+                          <button
+                            key={sesi.id}
+                            type="button"
+                            onClick={() => openCheckIn(sesi)}
+                            className="block w-full cursor-pointer truncate rounded-md bg-blue-600 px-1.5 py-0.5 text-left text-[10px] font-medium text-white hover:bg-blue-700"
+                            title={sesi.judul_topik}
+                          >
+                            {sesi.judul_topik}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         </section>
       ) : (
@@ -546,7 +559,7 @@ export default function SesiPage() {
                               setScannerInitialSession(sesi);
                               setScannerOpen(true);
                             }}
-                            className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-700 via-blue-600 to-cyan-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:opacity-95"
+                            className="inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-700 via-blue-600 to-cyan-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:opacity-95 sm:min-h-0 sm:flex-none"
                           >
                             <QrCode className="h-3.5 w-3.5" />
                             <span>Scan QR</span>
@@ -554,7 +567,7 @@ export default function SesiPage() {
                           <button
                             type="button"
                             onClick={() => openCheckIn(sesi)}
-                            className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100"
+                            className="inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100 sm:min-h-0 sm:flex-none"
                           >
                             <ClipboardCheck className="h-3.5 w-3.5" />
                             <span>Kode Sesi</span>

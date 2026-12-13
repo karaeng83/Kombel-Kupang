@@ -130,7 +130,7 @@ export default function SertifikatPage() {
         <button
           type="button"
           onClick={() => setIdCardOpen(true)}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100"
+          className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100 sm:min-h-0"
         >
           <IdCard className="h-4 w-4" />
           <span>Kartu ID Digital (Barcode NIP)</span>
@@ -256,7 +256,7 @@ export default function SertifikatPage() {
                           setRating(5);
                           setFeedback("");
                         }}
-                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-amber-600"
+                        className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-amber-600 sm:min-h-0"
                       >
                         <ClipboardList className="h-3.5 w-3.5" />
                         <span>Isi Survey Evaluasi</span>
@@ -266,7 +266,7 @@ export default function SertifikatPage() {
                         <button
                           type="button"
                           onClick={() => handleOpenQr(cert)}
-                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                          className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 sm:min-h-0"
                         >
                           <QrCode className="h-3.5 w-3.5 text-blue-600" />
                           <span>QR Verifikasi</span>
@@ -275,7 +275,7 @@ export default function SertifikatPage() {
                           type="button"
                           disabled={downloadingId === cert.id}
                           onClick={() => handleDownloadPdf(cert)}
-                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-700 via-blue-600 to-cyan-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:opacity-95 disabled:opacity-60"
+                          className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-700 via-blue-600 to-cyan-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:opacity-95 disabled:opacity-60 sm:min-h-0"
                         >
                           <Download className="h-3.5 w-3.5" />
                           <span>
@@ -292,7 +292,7 @@ export default function SertifikatPage() {
                         type="button"
                         onClick={() => syncSimpegCertificate(cert.id)}
                         title="Kirim riwayat ke SIMPEG-NG"
-                        className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100"
+                        className="inline-flex min-h-[44px] cursor-pointer items-center gap-1 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100 sm:min-h-0"
                       >
                         <RefreshCw className="h-3.5 w-3.5" />
                         <span>Sync SIMPEG</span>

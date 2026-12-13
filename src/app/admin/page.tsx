@@ -127,7 +127,7 @@ export default function AdminPage() {
           <button
             type="button"
             onClick={() => exportRekapExcel(data)}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
+            className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 sm:min-h-0"
           >
             <FileSpreadsheet className="h-4 w-4" />
             <span>Export Excel (.xlsx)</span>
@@ -135,7 +135,7 @@ export default function AdminPage() {
           <button
             type="button"
             onClick={() => exportRekapPdf(data)}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-700 via-blue-600 to-cyan-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs hover:opacity-95"
+            className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-700 via-blue-600 to-cyan-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs hover:opacity-95 sm:min-h-0"
           >
             <FileText className="h-4 w-4" />
             <span>Export Laporan PDF</span>
@@ -160,7 +160,7 @@ export default function AdminPage() {
             key={tab.key}
             type="button"
             onClick={() => setActiveTab(tab.key)}
-            className={`cursor-pointer truncate rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
+            className={`min-h-[44px] cursor-pointer truncate rounded-xl px-3.5 py-2 text-xs font-semibold transition sm:min-h-0 ${
               activeTab === tab.key
                 ? "bg-blue-600 text-white shadow-xs"
                 : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
@@ -394,7 +394,78 @@ export default function AdminPage() {
       {/* TAB 3: Rekap Keaktifan ASN */}
       {activeTab === "REKAP" && (
         <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs">
-          <div className="overflow-x-auto">
+          {/* Mobile Stacked Cards (< md) */}
+          <div className="space-y-3 p-3 md:hidden">
+            {rekapPegawai.map(
+              ({ user, certsCount, totalJp, hadirCount, unsyncedCount }) => (
+                <article
+                  key={user.id}
+                  className="rounded-xl border border-slate-200/90 bg-slate-50/50 p-3.5"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <h2 className="truncate text-xs font-bold text-slate-900">
+                        {user.nama_lengkap}
+                      </h2>
+                      <p className="mt-0.5 font-mono text-[10px] text-slate-500">
+                        {user.nip_atau_nik} • {user.status_pegawai}
+                      </p>
+                    </div>
+                    <span className="shrink-0 rounded-md bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700">
+                      {ROLE_SHORT_LABELS[user.role]}
+                    </span>
+                  </div>
+
+                  <p className="mt-1.5 text-[11px] font-medium text-slate-600">
+                    {user.bidang_unit_kerja}
+                  </p>
+
+                  <div className="mt-3 grid grid-cols-3 gap-2 rounded-xl border border-slate-200/70 bg-white p-2.5 text-center tabular-nums">
+                    <div>
+                      <p className="text-[10px] text-slate-500">Hadir</p>
+                      <p className="text-xs font-bold text-slate-900">
+                        {hadirCount}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] text-slate-500">Sertifikat</p>
+                      <p className="text-xs font-bold text-slate-900">
+                        {certsCount}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] text-slate-500">Total JP</p>
+                      <p className="text-xs font-bold text-blue-700">
+                        {formatJp(totalJp)} / 20
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="mt-3">
+                    {unsyncedCount > 0 ? (
+                      <button
+                        type="button"
+                        onClick={() => syncAllSimpegForUser(user.id)}
+                        className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+                      >
+                        <RefreshCw className="h-3.5 w-3.5" />
+                        <span>Sync SIMPEG-NG ({unsyncedCount})</span>
+                      </button>
+                    ) : (
+                      <div className="flex min-h-[36px] items-center justify-center rounded-xl bg-emerald-50 px-3 py-1.5 text-[11px] font-semibold text-emerald-700">
+                        {certsCount > 0
+                          ? "Seluruh JP Tersinkron SIMPEG-NG"
+                          : "Belum ada sertifikat"}
+                      </div>
+                    )}
+                  </div>
+                </article>
+              )
+            )}
+          </div>
+
+          {/* Desktop Table (>= md) */}
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full border-collapse text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50/80 text-[11px] font-semibold text-slate-600">
